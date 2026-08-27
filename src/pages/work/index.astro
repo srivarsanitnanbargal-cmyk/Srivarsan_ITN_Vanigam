@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import RuleHead from '../../components/RuleHead.astro';
+import WorkFeature from '../../components/WorkFeature.astro';
+import ContactBlock from '../../components/ContactBlock.astro';
+---
+<Base
+  title="Selected work — software and websites built in Erode"
+  description="Client work delivered by IT Nanbargal. One case study at launch: My Naturals, a three-branch millet and herbal shop in Erode, given full depth rather than three thin cards."
+  ogSlug="work"
+>
+  <section class="band">
+    <div class="wrap">
+      <RuleHead num="01" eyebrow="Selected work" title="Built, shipped, in use." as="h1" />
+      <p class="lede rise">
+        One case study, not three. We have work in development and internal tools we are proud of,
+        but neither is delivered client work, and dressing them up as though they were is exactly
+        the thing this page exists to disprove. This one is live and you can go and look at it.
+      </p>
+      <WorkFeature itemHeading="h2" />
+    </div>
+  </section>
+  <ContactBlock num="02" />
+</Base>
+
+<style>
+  .lede { margin-bottom: clamp(30px, 4vw, 44px); }
+</style>

@@ -1,0 +1,19 @@
+---
+export interface Props {
+  num: string;
+  eyebrow: string;
+  title: string;
+  /** Section headings are h2 by default; pass 'h1' where it is the page title. */
+  as?: 'h1' | 'h2';
+  id?: string;
+}
+const { num, eyebrow, title, as = 'h2', id } = Astro.props;
+const Heading = as;
+---
+<div class="rulehead rise" id={id}>
+  <span class="num" aria-hidden="true">{num}</span>
+  <div>
+    <p class="eyebrow">{eyebrow}</p>
+    <Heading class="serif-lg">{title}</Heading>
+  </div>
+</div>

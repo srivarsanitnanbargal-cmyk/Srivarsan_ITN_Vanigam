@@ -1,0 +1,324 @@
+---
+// The only route in the site that is not prerendered. Everything else is static
+// HTML on the CDN; this one needs a database read per request.
+export const prerender = false;
+
+import Minimal from '../layouts/Minimal.astro';
+import Icon from '../components/Icon.astro';
+import { verifyCertificate, formatIssuedOn, tidyForDisplay, type VerifyOutcome } from '../lib/certificates';
+
+const raw = Astro.url.searchParams.get('number') ?? '';
+const query = tidyForDisplay(raw);
+
+let ip = 'unknown';
+try {
+  ip = Astro.clientAddress || Astro.request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
+} catch {
+  ip = Astro.request.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown';
+}
+
+let outcome: VerifyOutcome = { status: 'idle' };
+if (query) outcome = await verifyCertificate(query, ip);
+
+if (outcome.status === 'rate-limited') Astro.response.status = 429;
+else if (outcome.status === 'error' || outcome.status === 'unconfigured') Astro.response.status = 503;
+
+const hasResult = outcome.status !== 'idle';
+
+// Narrowed on the discriminant directly: `outcome` is a `let`, so TypeScript
+// will not carry a narrowing through the `isFound` alias.
+const title =
+  outcome.status === 'found'
+    ? `Certificate ${outcome.record.number} — verified · IT Nanbargal`
+    : hasResult
+      ? 'Certificate not found · IT Nanbargal'
+      : 'Check a certificate · IT Nanbargal';
+
+const description =
+  'Check an IT Nanbargal internship or training certificate. Enter the number printed on the certificate to see exactly what we issued.';
+---
+<Minimal title={title} description={description} ogSlug="verify" noindex={hasResult}>
+  <section class="ver">
+    <div class="ver__col">
+      <p class="eyebrow">Certificate check</p>
+      <h1 class="serif-lg">Check a certificate.</h1>
+      <p class="lede">
+        Every student who finishes one of our programmes leaves with a numbered certificate. Type
+        the number here to see exactly what we issued.
+      </p>
+
+      <form class="ver__form" method="get" action="/verify" novalidate>
+        <label class="vh" for="number">Certificate number</label>
+        <input
+          id="number"
+          name="number"
+          type="text"
+          value={query}
+          placeholder="ITN-2026-0148"
+          inputmode="text"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          maxlength="64"
+          aria-describedby="numberhelp"
+        />
+        <button class="btn btn--solid" type="submit">Check <Icon name="arrow" class="arw" /></button>
+      </form>
+      <p class="ver__help" id="numberhelp">
+        Case does not matter, and spaces or dashes are fine — it is printed at the foot of the
+        certificate.
+      </p>
+    </div>
+
+    <!-- The card is server-rendered in its final state, and the flip is a CSS
+         animation rather than a scripted class change. That means the whole
+         flow works with JavaScript disabled: the form is a GET, the page
+         re-renders, and the card lands face-up on the result. -->
+    <div class={`flip${hasResult ? ' flip--result' : ''}`}>
+      <div class="flip__in">
+        <div class="face face--front" aria-hidden={hasResult ? 'true' : undefined}>
+          <p class="cert__t">Certificate record</p>
+          <p class="cert__co">Awaiting a number</p>
+          <div class="cert__ln"></div>
+          <dl class="cert__rows">
+            <div class="cert__r"><dt>Holder</dt><dd>—</dd></div>
+            <div class="cert__r"><dt>Programme</dt><dd>—</dd></div>
+            <div class="cert__r"><dt>Issued</dt><dd>—</dd></div>
+          </dl>
+          <p class="cert__foot">itnanbargal.com/verify</p>
+        </div>
+
+        <div class="face face--back" aria-hidden={hasResult ? undefined : 'true'}>
+          {outcome.status === 'found' && (
+            <>
+              <p class="vstamp"><Icon name="check" /> Verified</p>
+              <h2 class="cert__co">{outcome.record.holderName}</h2>
+              <div class="cert__ln"></div>
+              <dl class="cert__rows">
+                <div class="cert__r"><dt>Programme</dt><dd>{outcome.record.programme}</dd></div>
+                <div class="cert__r"><dt>Duration</dt><dd>{outcome.record.duration}</dd></div>
+                <div class="cert__r"><dt>Issued</dt><dd>{formatIssuedOn(outcome.record.issuedOn)}</dd></div>
+                <div class="cert__r"><dt>Number</dt><dd class="mono">{outcome.record.number}</dd></div>
+              </dl>
+              <p class="cert__foot">Issued by IT Nanbargal · GSTIN 33RDXPS2095Q1ZY</p>
+            </>
+          )}
+
+          {outcome.status === 'not-found' && (
+            <>
+              <p class="vstamp bad"><Icon name="cross" /> No record</p>
+              <h2 class="cert__co">This number isn't in our records.</h2>
+              <div class="cert__ln"></div>
+              <p class="cert__msg">
+                Check the number printed on the certificate and try again. If it still doesn't come
+                up, <a href="/contact">contact us</a> and we'll look into it.
+              </p>
+              <p class="cert__foot">Checked <span class="mono">{query}</span></p>
+            </>
+          )}
+
+          {outcome.status === 'rate-limited' && (
+            <>
+              <p class="vstamp bad"><Icon name="cross" /> Too many checks</p>
+              <h2 class="cert__co">Slow down for a few minutes.</h2>
+              <div class="cert__ln"></div>
+              <p class="cert__msg">
+                There have been a lot of checks from this connection. Wait a few minutes and try
+                again — nothing is wrong with the certificate.
+              </p>
+              <p class="cert__foot">Checked <span class="mono">{query}</span></p>
+            </>
+          )}
+
+          {(outcome.status === 'error' || outcome.status === 'unconfigured') && (
+            <>
+              <p class="vstamp bad"><Icon name="cross" /> Check unavailable</p>
+              <h2 class="cert__co">We couldn't reach our records.</h2>
+              <div class="cert__ln"></div>
+              <p class="cert__msg">
+                This is a fault at our end, not a problem with the certificate. Try again shortly,
+                or <a href="/contact">contact us</a> and we'll confirm it by hand.
+              </p>
+              <p class="cert__foot">Checked <span class="mono">{query}</span></p>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+</Minimal>
+
+<style>
+  .ver {
+    display: grid;
+    grid-template-columns: 1fr 0.95fr;
+    gap: clamp(30px, 5vw, 68px);
+    align-items: center;
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: clamp(40px, 7vw, 86px) var(--gut);
+  }
+  /* Grid tracks default to `min-width: auto`, so any child with a large
+     intrinsic minimum can widen the whole page. */
+  .ver > * { min-width: 0; }
+  @media (max-width: 900px) { .ver { grid-template-columns: 1fr; align-items: start; } }
+
+  .ver__col h1 { margin-top: 10px; }
+  .ver__col .lede { margin-top: 18px; }
+
+  .ver__form { margin-top: 26px; display: flex; gap: 9px; flex-wrap: wrap; }
+  .ver__form input {
+    flex: 1;
+    min-width: 200px;
+    font-family: var(--mono);
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    padding: 13px 16px;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .ver__form input::placeholder { color: #A6A396; }
+  /* Sans, not mono. §4 reserves mono for machine-checkable records and says
+     explicitly it never sets body copy — this is a sentence of explanation, so
+     it belongs in the interface face. The input beside it stays mono, because
+     a certificate number IS the record. */
+  .ver__help {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    margin: 12px 0 0;
+    max-width: 52ch;
+  }
+
+  /* ------------------------------------------------------------- flip card */
+  .flip { perspective: 1200px; min-width: 0; }
+  /* `aspect-ratio` and `min-height` together imply a MIN-WIDTH: 310px at
+     1.55/1 forces the box to be at least 480px wide, which a grid track with
+     the default `min-width: auto` then honours — blowing the page out to 521px
+     on a 390px phone. Fixed height on narrow screens, aspect ratio only once
+     there is room for it, and never both at once. */
+  .flip__in {
+    position: relative;
+    width: 100%;
+    height: 340px;
+    transform-style: preserve-3d;
+  }
+  @media (min-width: 560px) {
+    .flip__in { height: auto; aspect-ratio: 1.55 / 1; }
+  }
+  /* A CSS animation, not a scripted class toggle: the server already rendered
+     the result, so this needs no JavaScript to reach its final state. */
+  .flip--result .flip__in {
+    animation: flip-in 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes flip-in {
+    from { transform: rotateY(0deg); }
+    to   { transform: rotateY(180deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flip--result .flip__in { animation: none; transform: rotateY(180deg); }
+  }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 8px;
+    padding: clamp(20px, 3vw, 30px);
+    display: flex;
+    flex-direction: column;
+  }
+  .face--front {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    box-shadow: 0 18px 40px -28px rgba(20, 21, 15, 0.4);
+  }
+  .face--back {
+    transform: rotateY(180deg);
+    background: var(--black);
+    color: var(--on-black);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 22px 46px -26px rgba(20, 21, 15, 0.55);
+  }
+
+  .cert__t {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+  .cert__co {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+    line-height: 1.15;
+    letter-spacing: -0.012em;
+    margin: 10px 0 0;
+  }
+  .face--back .cert__co { color: #FFF; }
+  .cert__ln { height: 1px; background: var(--rule); margin: 16px 0; }
+  .face--back .cert__ln { background: rgba(255, 255, 255, 0.1); }
+
+  .cert__rows { display: grid; gap: 9px; margin: 0; }
+  .cert__r { display: flex; justify-content: space-between; gap: 14px; font-size: 13px; }
+  .cert__r dt {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    padding-top: 2px;
+    flex: none;
+  }
+  .face--back .cert__r dt { color: var(--on-black-faint); }
+  .cert__r dd { margin: 0; text-align: right; }
+
+  .cert__msg { font-size: 13.5px; line-height: 1.65; color: var(--on-black-soft); margin: 0; max-width: 42ch; }
+  .cert__msg a { color: var(--green-bright); text-underline-offset: 3px; }
+
+  .vstamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--green-bright);
+    border: 1px solid rgba(74, 155, 32, 0.45);
+    background: rgba(74, 155, 32, 0.1);
+    padding: 6px 13px;
+    border-radius: 999px;
+    align-self: flex-start;
+    margin: 0;
+  }
+  .vstamp.bad {
+    color: #E8A0A0;
+    border-color: rgba(232, 160, 160, 0.4);
+    background: rgba(232, 160, 160, 0.08);
+  }
+
+  .cert__foot {
+    margin: auto 0 0;
+    padding-top: 18px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+  }
+  .face--back .cert__foot { color: var(--on-black-faint); }
+
+  @media (max-width: 820px) {
+    .cert__t, .cert__r dt { font-size: 11.5px; }
+    .cert__r { font-size: 14.5px; }
+    .cert__foot { font-size: 11px; }
+    .vstamp { font-size: 12px; }
+    .ver__help { font-size: 14px; }
+    .ver__form input { font-size: 16px; }
+  }
+</style>

@@ -1,0 +1,342 @@
+/* ============================================================
+   IT NANBARGAL — global tokens, reset and shared type roles.
+
+   The type system encodes meaning and is applied structurally:
+     Newsreader (serif) = the company's voice — headlines, product
+                          names, client names
+     DM Sans            = interface and explanation — body, buttons, nav
+     DM Mono            = verifiable fact — GSTIN, UDYAM, certificate
+                          numbers, prices, dates, eyebrow labels
+
+   Mono means "machine-checkable record". It is never decorative and
+   never sets body copy.
+   ============================================================ */
+
+/* --- self-hosted faces, latin subset, weight axis only.
+       Files are copied out of @fontsource by scripts/sync-fonts.mjs. --- */
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('/fonts/newsreader-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('/fonts/newsreader-latin-wght-italic.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 1000;
+  src: url('/fonts/dm-sans-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'DM Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/dm-mono-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'DM Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('/fonts/dm-mono-latin-500-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* --- The rupee sign, U+20B9.
+       DM Mono has no rupee glyph in any subset, and the type system puts every
+       price in mono. DM Sans and Newsreader carry it only in latin-ext, which
+       costs ~40 KB for one character. scripts/build-rupee-font.py subsets it
+       out of DM Sans into 1.1 KB, weight axis intact. The unicode-range means
+       browsers fetch it only when a rupee is actually rendered. --- */
+@font-face {
+  font-family: 'ITN Rupee';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 1000;
+  src: url('/fonts/itn-rupee.woff2') format('woff2-variations');
+  unicode-range: U+20B9;
+}
+
+:root {
+  --paper:      #F5F3ED;
+  --paper-2:    #EDEAE1;
+  --ink:        #14150F;
+  --ink-soft:   #5D6053;
+  --rule:       #DBD7CA;
+  --green:      #4A9B20;
+  --green-deep: #2F6614;
+  --black:      #0A0A0A;
+
+  /* On-black text scale. Every step clears 4.5:1 against all four dark
+     surfaces the design uses (#0A0A0A, #0F0F0F, #101010, #131313), so small
+     text on black passes WCAG AA everywhere. The prototype's greys — #4E4E4E
+     through #7A7A7A — ranged from 2.2:1 to 4.3:1 and were unreadable for
+     low-vision users; the floor for these surfaces is #7D7D7D. */
+  --on-black:       #EDEDED;  /* primary            15.9:1 */
+  --on-black-soft:  #A8A8A8;  /* secondary body      7.8:1 */
+  --on-black-faint: #8B8B8B;  /* labels and meta     5.5:1 */
+  --green-bright:   #8FD46A;
+  --rule-dark:      rgba(255, 255, 255, 0.12);
+
+  --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --sans:  'DM Sans', 'ITN Rupee', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono:  'DM Mono', 'ITN Rupee', ui-monospace, 'SF Mono', 'Cascadia Mono', monospace;
+
+  /* The gutter also clears the display cutout on a notched phone held in
+     landscape (both insets are 0 in portrait, so nothing moves there). Folding
+     it into the token rather than into .wrap keeps the full-bleed panels in the
+     3D stage aligned to the same edge, since they offset by calc(--gut * -1). */
+  --gut: max(clamp(20px, 5vw, 64px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --maxw: 1220px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  /* The default blue flash on tap looks like a bug against warm paper. */
+  -webkit-tap-highlight-color: rgba(74, 155, 32, 0.14);
+  /* NB: no `overflow-x: hidden` here. It makes <body> a scroll container,
+     which can break `position: sticky` on the nav. The 3D stage clips
+     itself instead. */
+}
+
+img, svg { max-width: 100%; display: block; }
+a { color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+/* On the black surfaces the green outline is too low-contrast to be a
+   reliable focus indicator, so it brightens. */
+.on-black :focus-visible { outline-color: var(--green-bright); }
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding-inline: var(--gut);
+}
+
+.skiplink {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+  padding: 11px 18px;
+  border-radius: 0 0 6px 0;
+  text-decoration: none;
+}
+.skiplink:focus { left: 0; }
+
+.vh {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------------------------------------------------------- type roles */
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0;
+}
+.serif-xl {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 7.4vw, 5.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.022em;
+  margin: 0;
+}
+.serif-lg {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 4.2vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.018em;
+  margin: 0;
+}
+.serif-md {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+  margin: 0;
+}
+.lede {
+  font-size: clamp(1rem, 1.5vw, 1.14rem);
+  line-height: 1.62;
+  color: var(--ink-soft);
+  max-width: 56ch;
+  margin: 0;
+}
+.prose p { max-width: 68ch; color: var(--ink-soft); }
+.prose p + p { margin-top: 1.1em; }
+.mono { font-family: var(--mono); }
+
+/* ---------------------------------------------------------- layout frame */
+.band { padding-block: clamp(64px, 9vw, 118px); }
+.band--tint { background: var(--paper-2); }
+.band--tight { padding-block: clamp(44px, 6vw, 76px); }
+
+/* section frame: a hairline with a label sitting on it, like the header
+   rule of a printed document */
+.rulehead {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  border-top: 1px solid var(--rule);
+  padding-top: 14px;
+  margin-bottom: clamp(34px, 5vw, 56px);
+}
+.rulehead .num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--green-deep);
+  letter-spacing: 0.1em;
+}
+.rulehead h1, .rulehead h2 { margin-top: 8px; }
+
+/* ---------------------------------------------------------- buttons */
+.btnrow { display: flex; flex-wrap: wrap; gap: 11px; margin-top: 30px; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 12px 21px;
+  border-radius: 999px;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.btn--solid { background: var(--ink); color: var(--paper); }
+.btn--solid:hover { background: var(--green-deep); border-color: var(--green-deep); }
+.btn--ghost:hover { background: var(--ink); color: var(--paper); }
+.btn .arw { transition: transform 0.2s; }
+.btn:hover .arw { transform: translateX(3px); }
+
+.on-black .btn { border-color: rgba(255, 255, 255, 0.28); color: var(--on-black); }
+.on-black .btn--solid {
+  background: var(--green);
+  border-color: var(--green);
+  color: #08170A;
+  font-weight: 700;
+}
+.on-black .btn--solid:hover { background: #57B527; border-color: #57B527; }
+.on-black .btn--ghost:hover {
+  background: var(--on-black);
+  color: var(--black);
+  border-color: var(--on-black);
+}
+
+/* ---------------------------------------------------------- tags */
+.tag {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.tag--live { border-color: var(--green); color: var(--green-deep); }
+.tag--soon { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+/* ---------------------------------------------------------- black surface */
+.on-black { background: var(--black); color: var(--on-black); }
+.on-black .serif-lg, .on-black .serif-xl, .on-black .serif-md { color: #FFF; }
+.on-black .eyebrow { color: var(--on-black-faint); }
+.on-black .rulehead { border-top-color: var(--rule-dark); }
+.on-black .rulehead .num { color: var(--green-bright); }
+.on-black .lede { color: var(--on-black-soft); }
+
+/* ----------------------------------------------- small screens: legibility
+   The mono label roles are deliberately small — they are captions, not copy —
+   but 9.5-11px is below what is comfortable on a phone. Each comes up a step,
+   which keeps the hierarchy while making the labels readable. */
+@media (max-width: 820px) {
+  .eyebrow { font-size: 12px; }
+  .rulehead { gap: 14px; }
+  .rulehead .num { font-size: 12px; }
+  .tag { font-size: 11px; padding: 5px 10px; }
+  .prose p { font-size: 15.5px; }
+  .btn { padding: 13px 21px; }
+}
+
+/* ---------------------------------------------------------- motion */
+.rise {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rise.in { opacity: 1; transform: none; }
+
+/* No JavaScript means no IntersectionObserver, so nothing would ever get
+   the `.in` class. Reveal everything up front instead. */
+.no-js .rise { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html { scroll-behavior: auto; }
+  .rise { opacity: 1; transform: none; }
+}

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://itnanbargal.com/sitemap-index.xml

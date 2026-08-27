@@ -1,0 +1,108 @@
+---
+import { company, contactHref, addressLines } from '../data/company';
+import RuleHead from './RuleHead.astro';
+import Icon from './Icon.astro';
+
+interface Props { num: string; }
+const { num } = Astro.props;
+---
+<section class="band contact on-black" id="contact">
+  <div class="wrap">
+    <RuleHead num={num} eyebrow="Start a project" title="Tell us what you're trying to fix." />
+
+    <div class="ct__grid">
+      <div>
+        <p class="ct__lede">
+          Send a message describing the problem — not the software you think you need. We'll reply
+          within a working day and tell you honestly whether we're the right people for it.
+        </p>
+        <div class="ct__btns">
+          {contactHref.whatsapp ? (
+            <a class="btn btn--solid" href={contactHref.whatsapp} rel="noopener">
+              WhatsApp us <Icon name="arrow" class="arw" />
+            </a>
+          ) : (
+            /* TODO (§11): WhatsApp number. Rendered as a disabled control rather
+               than a dead link so the gap is visible in review, not in production. */
+            <span class="btn btn--solid is-pending" aria-disabled="true">WhatsApp — number pending</span>
+          )}
+          {contactHref.email ? (
+            <a class="btn btn--ghost" href={contactHref.email}>{company.contact.email}</a>
+          ) : (
+            <span class="btn btn--ghost is-pending" aria-disabled="true">Email address pending</span>
+          )}
+        </div>
+      </div>
+
+      <div>
+        <div class="ct__block">
+          <h3>Office</h3>
+          <address>{addressLines.map((l, i) => <>{i > 0 && <br />}{l}</>)}</address>
+        </div>
+        <div class="ct__block">
+          <h3>Registration</h3>
+          <p class="m">
+            GSTIN {company.registration.gstin}<br />{company.registration.udyam}
+          </p>
+        </div>
+        <div class="ct__block">
+          <h3>Reach us</h3>
+          <p>
+            {contactHref.phone
+              ? <a href={contactHref.phone}>{company.contact.phone}</a>
+              : <span class="pending">Phone number pending</span>}
+            <br />
+            {contactHref.email
+              ? <a href={contactHref.email}>{company.contact.email}</a>
+              : <span class="pending">Email address pending</span>}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ct__grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(30px, 5vw, 70px); }
+  @media (max-width: 900px) { .ct__grid { grid-template-columns: 1fr; } }
+
+  .ct__lede { color: var(--on-black-soft); font-size: clamp(1rem, 1.5vw, 1.12rem); max-width: 44ch; margin: 20px 0 0; }
+  .ct__btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .is-pending {
+    border-style: dashed;
+    background: transparent;
+    color: var(--on-black-faint);
+    border-color: var(--on-black-faint);
+    font-weight: 400;
+    cursor: not-allowed;
+  }
+
+  .ct__block { border-top: 1px solid var(--rule-dark); padding-top: 16px; margin-bottom: 26px; }
+  .ct__block:last-child { margin-bottom: 0; }
+  .ct__block h3 {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--on-black-faint);
+    margin: 0 0 10px;
+    font-weight: 400;
+  }
+  .ct__block p, .ct__block address {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.75;
+    color: var(--on-black-soft);
+    font-style: normal;
+  }
+  .ct__block a { color: var(--on-black-soft); text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, 0.2); }
+  .ct__block a:hover { color: var(--green-bright); border-bottom-color: var(--green-bright); }
+  .ct__block .m { font-family: var(--mono); font-size: 13px; color: var(--on-black); }
+  .pending { color: var(--on-black-faint); font-style: italic; }
+
+  @media (max-width: 820px) {
+    .ct__block h3 { font-size: 11.5px; }
+    .ct__block p, .ct__block address { font-size: 15.5px; }
+    .ct__block .m { font-size: 14px; }
+  }
+</style>

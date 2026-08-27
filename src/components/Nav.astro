@@ -1,0 +1,270 @@
+---
+import Icon from './Icon.astro';
+
+const path = Astro.url.pathname;
+/** Treat /work/my-naturals as "Work", /products/nayora as "Products", etc. */
+const isCurrent = (href: string) =>
+  href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+
+const links = [
+  { href: '/products', label: 'Products' },
+  { href: '/services', label: 'Services' },
+  { href: '/work', label: 'Work' },
+  { href: '/internships', label: 'Internships' },
+  { href: '/verify', label: 'Verify a certificate' },
+];
+---
+<nav class="nav" aria-label="Primary">
+  <div class="nav__in">
+    <!-- No aria-label: the link text is already the accessible name, and an
+         aria-label that omits the visible "IT" mark text fails
+         label-content-name-mismatch. -->
+    <a class="brand" href="/">
+      <span class="brand__mark" aria-hidden="true">IT</span>
+      <span class="brand__name">IT Nanbargal</span>
+    </a>
+
+    <div class="nav__right">
+      <!-- Wide viewports: the links inline. -->
+      <ul class="navlinks">
+        {links.map((l) => (
+          <li>
+            <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</a>
+          </li>
+        ))}
+      </ul>
+
+      <a href="/contact" class="navcta" aria-current={isCurrent('/contact') ? 'page' : undefined}>
+        Start a project
+      </a>
+
+      <!--
+        Narrow viewports: the same links behind a disclosure.
+
+        A <details> rather than a scripted hamburger, because §10 requires the
+        site to work with JavaScript disabled — and a mobile site whose entire
+        navigation depends on JS fails that in the way that matters most. The
+        browser gives us the open/close state, the button semantics and the
+        expanded/collapsed announcement for free.
+
+        The links are rendered twice and exactly one copy is display:none at any
+        width, so only one is ever in the accessibility tree. That is deliberate:
+        forcing a closed <details> panel open with CSS at desktop widths relies
+        on overriding UA styling that browsers are actively changing around
+        ::details-content, and this cannot silently break.
+      -->
+      <details class="navmenu">
+        <summary>
+          <Icon name="menu" class="navmenu__icon" />
+          <span class="navmenu__label">Menu</span>
+        </summary>
+        <div class="navmenu__panel">
+          <ul>
+            {links.map((l) => (
+              <li>
+                <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </details>
+    </div>
+  </div>
+</nav>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .nav__in {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 var(--gut);
+    min-height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .nav__right { display: flex; align-items: center; gap: 26px; }
+
+  .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; min-width: 0; }
+  /* 26px rather than the prototype's 22px: two letters at 13px in a 22px box
+     is cramped, and the tracking has to come in to sit right. */
+  .brand__mark {
+    width: 26px;
+    height: 22px;
+    flex: none;
+    border: 1.5px solid var(--ink);
+    border-radius: 5px;
+    display: grid;
+    place-items: center;
+    font-family: var(--serif);
+    font-size: 12px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    padding-right: 1px;
+  }
+  .brand__name { font-family: var(--serif); font-size: 17px; letter-spacing: -0.01em; white-space: nowrap; }
+
+  .navlinks { display: flex; gap: 26px; align-items: center; list-style: none; margin: 0; padding: 0; }
+  .navlinks a {
+    text-decoration: none;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    padding-bottom: 2px;
+    border-bottom: 1px solid transparent;
+    transition: color 0.18s, border-color 0.18s;
+    white-space: nowrap;
+  }
+  .navlinks a:hover { color: var(--ink); border-bottom-color: var(--green); }
+  .navlinks a[aria-current='page'] { color: var(--ink); border-bottom-color: var(--green); }
+
+  .navcta {
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    padding: 9px 16px;
+    font-size: 13px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.18s, color 0.18s;
+  }
+  .navcta:hover,
+  .navcta[aria-current='page'] { background: var(--ink); color: var(--paper); }
+
+  /* ---------------------------------------------------------- disclosure */
+  .navmenu { display: none; position: relative; }
+  .navmenu > summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    /* 44px is the comfortable thumb target; the icon alone is 16px. */
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--ink);
+    cursor: pointer;
+    user-select: none;
+    background: var(--paper);
+  }
+  .navmenu > summary::-webkit-details-marker { display: none; }
+  .navmenu__icon { font-size: 16px; }
+  .navmenu[open] > summary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  .navmenu__panel {
+    position: absolute;
+    top: calc(100% + 11px);
+    right: calc(var(--gut) * -1);
+    left: auto;
+    width: 100vw;
+    max-width: 100vw;
+    background: var(--paper);
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    box-shadow: 0 18px 34px -24px rgba(20, 21, 15, 0.4);
+    /* A phone in landscape is ~360px tall and the panel is ~266px; that fits,
+       but only just. Capping it to the space below the bar means it scrolls
+       instead of running off the bottom on anything shorter. */
+    max-height: calc(100dvh - 73px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .navmenu__panel ul {
+    list-style: none;
+    margin: 0;
+    padding: 0 var(--gut);
+    max-width: var(--maxw);
+    margin-inline: auto;
+  }
+  .navmenu__panel li + li { border-top: 1px solid var(--rule); }
+  .navmenu__panel a {
+    display: flex;
+    align-items: center;
+    /* Full-width rows at 52px: a comfortable target and an obvious hit area. */
+    min-height: 52px;
+    font-size: 15.5px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .navmenu__panel a[aria-current='page'] { color: var(--green-deep); }
+  .navmenu__panel a[aria-current='page']::after {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--green);
+    margin-left: 9px;
+  }
+
+  /* The blur repaints the area behind the nav on every scroll frame. Most of
+     this site's traffic is Android on Tier-2 4G, where a backdrop-filter on a
+     sticky element is a known cause of scroll jank — so small screens get an
+     opaque bar instead. The effect is a nicety; smooth scrolling is not. */
+  @media (max-width: 820px) {
+    .nav {
+      background: var(--paper);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+
+  /* Below 1050px the five links stop fitting beside the wordmark and the CTA,
+     so they move into the disclosure rather than disappearing. */
+  @media (max-width: 1050px) {
+    .navlinks { display: none; }
+    .navmenu { display: block; }
+    .nav__right { gap: 10px; }
+  }
+
+  /* At 360-400px the wordmark, the CTA and the toggle are all competing. The
+     CTA keeps its words but tightens; the toggle drops to the icon alone. */
+  @media (max-width: 460px) {
+    /* Visually hidden, NOT display:none. The icon beside it is aria-hidden, so
+       removing this from the accessibility tree would leave the toggle with no
+       accessible name at all — which is exactly what it did until axe caught it. */
+    .navmenu__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+    .navmenu > summary { padding: 0 13px; }
+    .navcta { padding: 9px 13px; font-size: 12.5px; }
+    .brand__name { font-size: 16px; }
+    .nav__in { gap: 8px; }
+  }
+</style>
+
+<script is:inline>
+  // Progressive enhancement only — the disclosure works without any of this.
+  // Closes the menu on Escape and on a tap outside it, which browsers do not
+  // do for <details> on their own.
+  (function () {
+    var menu = document.querySelector('.navmenu');
+    if (!menu) return;
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && menu.open) {
+        menu.open = false;
+        var s = menu.querySelector('summary');
+        if (s) s.focus();
+      }
+    });
+    document.addEventListener('click', function (e) {
+      if (menu.open && !menu.contains(e.target)) menu.open = false;
+    });
+  })();
+</script>

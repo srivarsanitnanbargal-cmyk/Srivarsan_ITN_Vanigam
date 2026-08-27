@@ -1,0 +1,122 @@
+---
+import { company } from '../data/company';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Path under /og/ for this route's generated card, without extension. */
+  ogSlug?: string;
+  /** Keep result pages and other query-string variants out of the index. */
+  noindex?: boolean;
+}
+
+const { title, description, ogSlug = 'default', noindex = false } = Astro.props;
+
+// The build emits directory-style URLs ("/about/"), but /verify renders on
+// demand and answers on whichever form was requested. Normalising here keeps
+// one canonical per page instead of two that differ only by a trailing slash.
+const path = Astro.url.pathname;
+const canonicalPath = path === '/' ? '/' : path.replace(/\/?$/, '/');
+const canonical = new URL(canonicalPath, Astro.site).href;
+const ogImage = new URL(`/og/${ogSlug}.png`, Astro.site).href;
+
+const postalAddress = {
+  '@type': 'PostalAddress',
+  streetAddress: company.address.street,
+  addressLocality: `${company.address.locality}, ${company.address.city}`,
+  postalCode: company.address.postalCode,
+  addressRegion: company.address.region,
+  addressCountry: company.address.country,
+};
+
+// schema.org has no `gstin` property. GSTIN is a tax registration number, so it
+// belongs in `taxID`; UDYAM is a separate government registration and goes in
+// `identifier` as a PropertyValue. Fields still pending in company.ts are
+// omitted rather than emitted empty — invalid structured data is worse than
+// incomplete structured data.
+const organization: Record<string, unknown> = {
+  '@type': 'Organization',
+  '@id': `${company.url}/#organization`,
+  name: company.name,
+  legalName: company.legalName,
+  url: company.url,
+  description,
+  address: postalAddress,
+  taxID: company.registration.gstin,
+  identifier: [
+    { '@type': 'PropertyValue', propertyID: 'GSTIN', value: company.registration.gstin },
+    { '@type': 'PropertyValue', propertyID: 'UDYAM', value: company.registration.udyam },
+  ],
+  foundingDate: String(company.foundingYear),
+  areaServed: { '@type': 'AdministrativeArea', name: 'Tamil Nadu, India' },
+};
+if (company.founder.name) {
+  organization.founder = { '@type': 'Person', name: company.founder.name };
+}
+if (company.logoPath) {
+  organization.logo = new URL(company.logoPath, company.url).href;
+}
+if (company.contact.email) organization.email = company.contact.email;
+if (company.contact.phone) organization.telephone = company.contact.phone;
+
+const localBusiness: Record<string, unknown> = {
+  '@type': 'ProfessionalService',
+  '@id': `${company.url}/#localbusiness`,
+  name: company.name,
+  url: company.url,
+  parentOrganization: { '@id': `${company.url}/#organization` },
+  address: postalAddress,
+  openingHours: company.openingHours,
+  priceRange: '₹₹',
+};
+if (company.geo.latitude !== null && company.geo.longitude !== null) {
+  localBusiness.geo = {
+    '@type': 'GeoCoordinates',
+    latitude: company.geo.latitude,
+    longitude: company.geo.longitude,
+  };
+}
+if (company.contact.phone) localBusiness.telephone = company.contact.phone;
+
+const jsonLd = { '@context': 'https://schema.org', '@graph': [organization, localBusiness] };
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex, follow" />}
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={company.name} />
+<meta property="og:locale" content="en_IN" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+<meta name="theme-color" content="#F5F3ED" />
+<meta name="geo.region" content="IN-TN" />
+<meta name="geo.placename" content={`${company.address.locality}, ${company.address.city}`} />
+<meta name="format-detection" content="telephone=no" />
+
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+
+<!-- The two faces used above the fold on every route. The serif italic and the
+     500-weight mono are fetched only by the pages that actually render them. -->
+<link rel="preload" href="/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+
+<script is:inline>
+  document.documentElement.classList.remove('no-js');
+</script>
