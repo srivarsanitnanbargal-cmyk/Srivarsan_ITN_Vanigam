@@ -30,6 +30,24 @@ const VERIFY = ['/verify', '/verify?number=ITN-2026-0148', '/verify?number=NOT-A
 const WIDTHS = [360, 390, 430, 560, 768, 1024, 1280, 1440];
 
 const axeSource = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
+
+/** Fail with something readable rather than a page.goto stack trace. */
+async function preflight(url, what) {
+  try {
+    const res = await fetch(url, { redirect: 'manual' });
+    if (res.status >= 500) throw new Error(`HTTP ${res.status}`);
+  } catch (err) {
+    console.error(`Cannot reach ${what} at ${url} — ${err.message}\n`);
+    console.error('  Start both servers first:');
+    console.error('    npm run build');
+    console.error('    npx http-server dist/client -p 4322 &   # static routes');
+    console.error('    npx astro dev &                          # /verify');
+    process.exit(2);
+  }
+}
+await preflight(STATIC + '/', 'the static build');
+await preflight(DEV + '/verify', 'the dev server (for /verify)');
+
 const browser = await chromium.launch(EXE ? { executablePath: EXE } : {});
 let failures = 0;
 
@@ -94,14 +112,22 @@ console.log('— horizontal overflow —');
 }
 
 console.log('— visible keyboard focus —');
-{
+for (const FOCUS_WIDTH of [1440, 390]) {
   let bad = 0, total = 0;
   for (const url of [...STATIC_ROUTES.map((r) => STATIC + r), DEV + VERIFY[0]]) {
-    const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const p = await browser.newPage({ viewport: { width: FOCUS_WIDTH, height: 900 } });
     await p.goto(url, { waitUntil: 'networkidle' });
+    if (FOCUS_WIDTH <= 1050) {
+      // open the mobile menu so its links are measured too
+      await p.evaluate(() => { const d = document.querySelector('.navmenu'); if (d) d.open = true; });
+    }
     const res = await p.evaluate(() => {
       const out = [];
-      const els = [...document.querySelectorAll('a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])')];
+      const els = [...document.querySelectorAll('a[href],button,summary,input,select,textarea,[tabindex]:not([tabindex="-1"])')]
+        // Elements that render no box cannot be focused or seen. The nav holds
+        // one copy of its links for wide viewports and one inside the mobile
+        // disclosure, and exactly one of those is display:none at any width.
+        .filter((el) => el.getClientRects().length > 0);
       for (const el of els) {
         el.focus();
         const cs = getComputedStyle(el);
@@ -116,11 +142,12 @@ console.log('— visible keyboard focus —');
     failures += res.bad.length;
     await p.close();
   }
-  console.log(`  ${bad ? 'FAIL' : 'ok'} — ${total - bad}/${total} interactive elements show a focus ring`);
+  console.log(`  ${bad ? 'FAIL' : 'ok'} @${FOCUS_WIDTH}px — ${total - bad}/${total} interactive elements show a focus ring`);
 }
 
 console.log('— renders with JavaScript disabled —');
 {
+  let noJsBad = 0;
   const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   for (const url of all) {
     const p = await ctx.newPage();
@@ -130,11 +157,11 @@ console.log('— renders with JavaScript disabled —');
       chars: document.body.innerText.replace(/\s+/g, ' ').trim().length,
     }));
     const ok = s.hidden === 0 && s.chars > 300;
-    if (!ok) { console.log(`  FAIL ${label(url)} hidden=${s.hidden} text=${s.chars}ch`); failures++; }
+    if (!ok) { console.log(`  FAIL ${label(url)} hidden=${s.hidden} text=${s.chars}ch`); failures++; noJsBad++; }
     await p.close();
   }
   await ctx.close();
-  console.log(failures ? '' : '  ok — every page renders its content');
+  console.log(noJsBad ? `  ${noJsBad} page(s) failed` : '  ok — every page renders its content');
 }
 
 await browser.close();

@@ -93,4 +93,9 @@ const tagClass = (status: string) =>
     align-self: flex-start;
   }
   .prod__link:hover { text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 820px) {
+    .prod__link { min-height: 44px; align-items: center; font-size: 13px; }
+    .mod { font-size: 12px; }
+    .prod__body { font-size: 15.5px; }
+  }
 </style>

@@ -9,7 +9,7 @@
  * currentColor, on the same stroke weight, and identical everywhere.
  */
 export interface Props {
-  name: 'arrow' | 'check' | 'cross' | 'external';
+  name: 'arrow' | 'check' | 'cross' | 'external' | 'menu';
   class?: string;
 }
 const { name, class: className } = Astro.props;
@@ -19,6 +19,7 @@ const paths: Record<Props['name'], string> = {
   check: 'M3 8.4l3.4 3.4L13 5',
   cross: 'M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6',
   external: 'M5.5 10.5 11 5M6.4 5H11v4.6',
+  menu: 'M2.5 4.5h11M2.5 8h11M2.5 11.5h11',
 };
 ---
 <svg

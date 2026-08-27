@@ -372,6 +372,10 @@ import Icon from './Icon.astro';
     .panel__in { height: calc(100% - 28px); }
   }
 
+  @media (max-width: 820px) {
+    .stage__cap { font-size: 12px; line-height: 1.6; }
+  }
+
   /* Narrow phones: the overlap has to loosen or the payment card swallows the
      invoice total. */
   @media (max-width: 420px) {

@@ -89,6 +89,10 @@ const modules = [
     font-family: var(--mono); font-size: 12px; color: var(--green-deep); text-decoration: none;
   }
   .prodlink:hover { text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 820px) {
+    .prodlink { min-height: 44px; font-size: 13px; }
+    .statusbox p { font-size: 15.5px; }
+  }
 
   .mods { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 40px); }
   @media (max-width: 820px) { .mods { grid-template-columns: 1fr; } }
@@ -97,4 +101,10 @@ const modules = [
     margin: 0 0 10px; padding-top: 16px; border-top: 1px solid var(--rule); letter-spacing: -0.012em;
   }
   .mod p { margin: 0; font-size: 14.5px; color: var(--ink-soft); max-width: 56ch; }
+
+  /* Kept at the foot of the block: an equal-specificity media query placed
+     above `.mod p` would lose to it, which is exactly what happened here. */
+  @media (max-width: 820px) {
+    .mod p { font-size: 15.5px; }
+  }
 </style>

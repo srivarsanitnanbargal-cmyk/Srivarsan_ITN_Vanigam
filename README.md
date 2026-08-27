@@ -155,7 +155,16 @@ Measured against the production build served with brotli, Lighthouse default mob
   showing a result.
 - **Reduced motion**: scroll reveal, mouse parallax and the certificate flip are all disabled;
   panels take no inline transforms.
-- **Responsive**: no horizontal overflow on any route from 360 px to 1440 px.
+- **Responsive**: no horizontal overflow on any route from 360 px to 1440 px. Below 1050 px the
+  primary navigation moves into a `<details>` disclosure rather than disappearing — it opens,
+  navigates and closes with JavaScript disabled, since a mobile site whose navigation depends on JS
+  fails the no-JS gate in the way that matters most. Every tap target is at least 24×24 px (WCAG
+  2.5.8), with 44 px rows in the menu and footer; inline links inside a sentence are exempt and are
+  left alone. Mono label roles come up a step below 820 px, and the certificate input is 16 px on
+  mobile because iOS Safari zooms the page when a focused input is smaller. The gutter token folds
+  in `env(safe-area-inset-*)` so content clears the display cutout in landscape, and the sticky
+  nav's `backdrop-filter` is dropped below 820 px — blurring on every scroll frame is a known
+  source of jank on the low-end Android hardware most of this site's traffic runs on.
 - `astro check`: 0 errors, 0 warnings, 0 hints.
 
 **Re-running the gates.** `npm run audit` re-checks accessibility, overflow, focus and the

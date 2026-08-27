@@ -105,7 +105,11 @@
   --sans:  'DM Sans', 'ITN Rupee', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono:  'DM Mono', 'ITN Rupee', ui-monospace, 'SF Mono', 'Cascadia Mono', monospace;
 
-  --gut: clamp(20px, 5vw, 64px);
+  /* The gutter also clears the display cutout on a notched phone held in
+     landscape (both insets are 0 in portrait, so nothing moves there). Folding
+     it into the token rather than into .wrap keeps the full-bleed panels in the
+     3D stage aligned to the same edge, since they offset by calc(--gut * -1). */
+  --gut: max(clamp(20px, 5vw, 64px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --maxw: 1220px;
 }
 
@@ -124,6 +128,8 @@ body {
   font-size: 16px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  /* The default blue flash on tap looks like a bug against warm paper. */
+  -webkit-tap-highlight-color: rgba(74, 155, 32, 0.14);
   /* NB: no `overflow-x: hidden` here. It makes <body> a scroll container,
      which can break `position: sticky` on the nav. The 3D stage clips
      itself instead. */
@@ -298,6 +304,19 @@ a { color: inherit; }
 .on-black .rulehead { border-top-color: var(--rule-dark); }
 .on-black .rulehead .num { color: var(--green-bright); }
 .on-black .lede { color: var(--on-black-soft); }
+
+/* ----------------------------------------------- small screens: legibility
+   The mono label roles are deliberately small — they are captions, not copy —
+   but 9.5-11px is below what is comfortable on a phone. Each comes up a step,
+   which keeps the hierarchy while making the labels readable. */
+@media (max-width: 820px) {
+  .eyebrow { font-size: 12px; }
+  .rulehead { gap: 14px; }
+  .rulehead .num { font-size: 12px; }
+  .tag { font-size: 11px; padding: 5px 10px; }
+  .prose p { font-size: 15.5px; }
+  .btn { padding: 13px 21px; }
+}
 
 /* ---------------------------------------------------------- motion */
 .rise {
