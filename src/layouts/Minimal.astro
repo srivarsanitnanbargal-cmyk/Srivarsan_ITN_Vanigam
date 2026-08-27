@@ -67,7 +67,9 @@ const { title, description, ogSlug, noindex } = Astro.props;
       }
       .brand__name { font-family: var(--serif); font-size: 17px; letter-spacing: -0.01em; }
 
-      main { flex: 1; }
+      /* The page is one short form; centring it stops the card floating at the
+         top of a tall desktop viewport with a screen of nothing beneath it. */
+      main { flex: 1; display: flex; flex-direction: column; justify-content: center; }
 
       .vfoot {
         border-top: 1px solid var(--rule);
