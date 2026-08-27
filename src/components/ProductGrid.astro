@@ -2,6 +2,16 @@
 import { getCollection } from 'astro:content';
 import Icon from './Icon.astro';
 
+interface Props {
+  /**
+   * Heading level for each product name. On the home page this sits under an
+   * h2 section head so h3 is right; on /products the section head is the page
+   * h1, and an h3 there would skip a level.
+   */
+  itemHeading?: 'h2' | 'h3';
+}
+const { itemHeading: ItemHeading = 'h3' } = Astro.props;
+
 const products = (await getCollection('products')).sort((a, b) => a.data.order - b.data.order);
 
 const tagClass = (status: string) =>
@@ -11,7 +21,7 @@ const tagClass = (status: string) =>
   {products.map((p) => (
     <article class={`prod__cell${p.data.lead ? ' prod__cell--lead' : ''}`} id={p.id}>
       <div class="prod__top">
-        <h3 class="prod__name">{p.data.name}</h3>
+        <ItemHeading class="prod__name">{p.data.name}</ItemHeading>
         <span class={tagClass(p.data.status)}>{p.data.statusLabel}</span>
       </div>
       <p class="prod__body">{p.data.summary}</p>

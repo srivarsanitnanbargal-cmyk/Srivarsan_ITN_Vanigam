@@ -68,7 +68,14 @@ const { num } = Astro.props;
 
   .ct__lede { color: var(--on-black-soft); font-size: clamp(1rem, 1.5vw, 1.12rem); max-width: 44ch; margin: 20px 0 0; }
   .ct__btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-  .is-pending { opacity: 0.5; cursor: not-allowed; font-weight: 400; }
+  .is-pending {
+    border-style: dashed;
+    background: transparent;
+    color: var(--on-black-faint);
+    border-color: var(--on-black-faint);
+    font-weight: 400;
+    cursor: not-allowed;
+  }
 
   .ct__block { border-top: 1px solid var(--rule-dark); padding-top: 16px; margin-bottom: 26px; }
   .ct__block:last-child { margin-bottom: 0; }
@@ -85,10 +92,10 @@ const { num } = Astro.props;
     margin: 0;
     font-size: 14.5px;
     line-height: 1.75;
-    color: #C9C9C9;
+    color: var(--on-black-soft);
     font-style: normal;
   }
-  .ct__block a { color: #C9C9C9; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, 0.2); }
+  .ct__block a { color: var(--on-black-soft); text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, 0.2); }
   .ct__block a:hover { color: var(--green-bright); border-bottom-color: var(--green-bright); }
   .ct__block .m { font-family: var(--mono); font-size: 13px; color: var(--on-black); }
   .pending { color: var(--on-black-faint); font-style: italic; }

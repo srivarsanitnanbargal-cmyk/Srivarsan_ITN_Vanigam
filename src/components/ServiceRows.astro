@@ -5,15 +5,17 @@ import { inr } from '../data/stage';
 interface Props {
   /** The home page shows the summary line only; /services shows engagement detail. */
   detail?: boolean;
+  /** h3 under an h2 section head (home); h2 where the section head is the page h1. */
+  itemHeading?: 'h2' | 'h3';
 }
-const { detail = false } = Astro.props;
+const { detail = false, itemHeading: ItemHeading = 'h3' } = Astro.props;
 
 const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
 ---
 <div class="svc rise">
   {services.map((s) => (
     <article class="svc__row">
-      <h3 class="svc__name">{s.data.name}</h3>
+      <ItemHeading class="svc__name">{s.data.name}</ItemHeading>
       <div class="svc__desc">
         <p>{s.data.summary}</p>
         {detail ? (
@@ -69,7 +71,6 @@ const services = (await getCollection('services')).sort((a, b) => a.data.order -
     font-family: var(--mono);
     font-size: 11px;
     color: var(--ink-soft);
-    opacity: 0.8;
   }
   .svc__meta { margin: 14px 0 0; display: grid; gap: 7px; }
   .svc__meta > div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 12px; align-items: baseline; }
@@ -80,7 +81,6 @@ const services = (await getCollection('services')).sort((a, b) => a.data.order -
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--ink-soft);
-    opacity: 0.85;
   }
   .svc__meta dd { margin: 0; font-size: 13.5px; }
 
@@ -95,6 +95,6 @@ const services = (await getCollection('services')).sort((a, b) => a.data.order -
     color: var(--ink-soft);
     margin-bottom: 3px;
   }
-  .svc__suffix { opacity: 0.6; }
+  .svc__suffix { color: var(--ink-soft); }
   .svc__tbc { font-size: 11.5px; color: var(--ink-soft); border-bottom: 1px dashed var(--rule); }
 </style>

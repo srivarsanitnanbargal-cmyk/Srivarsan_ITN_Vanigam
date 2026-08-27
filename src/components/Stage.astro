@@ -174,7 +174,7 @@ import Icon from './Icon.astro';
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: #333; flex: none; }
-  .chrome__url { font-family: var(--mono); font-size: 9px; color: #5C5C5C; margin-left: 9px; }
+  .chrome__url { font-family: var(--mono); font-size: 9px; color: var(--on-black-faint); margin-left: 9px; }
 
   .panel__in { height: calc(100% - 26px); }
   .panel--pay .panel__in { height: 100%; }
@@ -183,18 +183,18 @@ import Icon from './Icon.astro';
   .ui__side { width: 23%; border-right: 1px solid rgba(255, 255, 255, 0.06); padding: 12px 10px; flex: none; }
   .ui__logo { font-family: var(--serif); font-size: 13px; letter-spacing: 0.02em; color: #FFF; margin-bottom: 14px; }
   .ui__nav { display: flex; flex-direction: column; gap: 3px; }
-  .ui__nav span { padding: 5px 8px; border-radius: 5px; color: #7A7A7A; font-size: 9px; }
+  .ui__nav span { padding: 5px 8px; border-radius: 5px; color: var(--on-black-faint); font-size: 9px; }
   .ui__nav span.on { background: rgba(74, 155, 32, 0.14); color: var(--green-bright); }
   .ui__main { flex: 1; padding: 13px 15px; min-width: 0; }
   .ui__h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 11px; }
   .ui__h b { font-family: var(--serif); font-weight: 400; font-size: 14px; color: #FFF; }
-  .ui__h i { font-family: var(--mono); font-style: normal; font-size: 8px; color: #5C5C5C; }
+  .ui__h i { font-family: var(--mono); font-style: normal; font-size: 8px; color: var(--on-black-faint); }
 
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
   .stat { background: #101010; border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 7px; padding: 9px 10px; }
   .stat u {
     text-decoration: none; font-family: var(--mono); font-size: 7.5px;
-    letter-spacing: 0.1em; color: #616161; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--on-black-faint); text-transform: uppercase;
   }
   .stat b { display: block; font-family: var(--mono); font-weight: 500; font-size: 14px; margin-top: 5px; color: #FFF; }
   .stat.pos b { color: var(--green-bright); }
@@ -215,12 +215,12 @@ import Icon from './Icon.astro';
   .row {
     display: grid; grid-template-columns: 1.5fr 1fr 0.8fr; gap: 8px; padding: 7px 10px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.05); align-items: center;
-    font-size: 8.5px; color: #9A9A9A;
+    font-size: 8.5px; color: var(--on-black-soft);
   }
   .row:last-child { border-bottom: 0; }
   .row.hd {
     background: #0F0F0F; font-family: var(--mono); font-size: 7.5px;
-    letter-spacing: 0.1em; text-transform: uppercase; color: #5C5C5C;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--on-black-faint);
   }
   .row .amt { font-family: var(--mono); color: var(--on-black); text-align: right; }
   .pill {
@@ -228,20 +228,20 @@ import Icon from './Icon.astro';
     padding: 2.5px 7px; border-radius: 999px; text-transform: uppercase; font-style: normal;
   }
   .pill.paid { background: rgba(74, 155, 32, 0.16); color: var(--green-bright); }
-  .pill.due { background: rgba(255, 255, 255, 0.06); color: #8A8A8A; }
+  .pill.due { background: rgba(255, 255, 255, 0.06); color: var(--on-black-soft); }
 
   .doc { padding: 16px 15px; color: #DEDEDE; }
-  .doc__t { font-family: var(--mono); font-size: 8px; letter-spacing: 0.18em; color: #6D6D6D; text-transform: uppercase; }
+  .doc__t { font-family: var(--mono); font-size: 8px; letter-spacing: 0.18em; color: var(--on-black-faint); text-transform: uppercase; }
   .doc__co { font-family: var(--serif); font-size: 14px; color: #FFF; margin-top: 7px; }
-  .doc__meta { font-family: var(--mono); font-size: 7.5px; color: #5C5C5C; margin-top: 4px; line-height: 1.7; }
+  .doc__meta { font-family: var(--mono); font-size: 7.5px; color: var(--on-black-faint); margin-top: 4px; line-height: 1.7; }
   .doc__hr { height: 1px; background: rgba(255, 255, 255, 0.08); margin: 11px 0; }
-  .doc__li { display: flex; justify-content: space-between; gap: 10px; font-size: 8px; color: #9A9A9A; padding: 4px 0; }
+  .doc__li { display: flex; justify-content: space-between; gap: 10px; font-size: 8px; color: var(--on-black-soft); padding: 4px 0; }
   .doc__li span:last-child { font-family: var(--mono); color: #DEDEDE; white-space: nowrap; }
   .doc__tot {
     display: flex; justify-content: space-between; align-items: baseline;
     margin-top: 9px; padding-top: 9px; border-top: 1px solid rgba(255, 255, 255, 0.12);
   }
-  .doc__tot span { font-family: var(--mono); font-size: 8px; color: #6D6D6D; letter-spacing: 0.1em; }
+  .doc__tot span { font-family: var(--mono); font-size: 8px; color: var(--on-black-faint); letter-spacing: 0.1em; }
   .doc__tot b { font-family: var(--mono); font-weight: 500; font-size: 15px; color: #FFF; }
 
   .pay {
@@ -253,10 +253,10 @@ import Icon from './Icon.astro';
     border: 1px solid rgba(74, 155, 32, 0.4); display: grid; place-items: center;
     color: var(--green-bright); font-size: 19px; flex: none;
   }
-  .pay__k { font-family: var(--mono); font-size: 8px; letter-spacing: 0.15em; text-transform: uppercase; color: #6D6D6D; }
+  .pay__k { font-family: var(--mono); font-size: 8px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--on-black-faint); }
   .pay__amt { font-family: var(--mono); font-weight: 500; font-size: 23px; color: #FFF; }
-  .pay__who { font-size: 9px; color: #8A8A8A; }
-  .pay__ref { font-family: var(--mono); font-size: 7.5px; color: #4E4E4E; margin-top: 2px; }
+  .pay__who { font-size: 9px; color: var(--on-black-soft); }
+  .pay__ref { font-family: var(--mono); font-size: 7.5px; color: var(--on-black-faint); margin-top: 2px; }
 
   .stage__cap {
     font-family: var(--mono); font-size: 10.5px; color: var(--ink-soft);

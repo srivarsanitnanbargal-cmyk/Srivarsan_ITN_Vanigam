@@ -14,7 +14,10 @@ const links = [
 ---
 <nav class="nav" aria-label="Primary">
   <div class="nav__in">
-    <a class="brand" href="/" aria-label="IT Nanbargal — home">
+    <!-- No aria-label: the link text is already the accessible name, and an
+         aria-label that omits the visible "IT" mark text fails
+         label-content-name-mismatch. -->
+    <a class="brand" href="/">
       <!-- §9.4: the prototype's "N" mark collided with NAYORA and undercut the
            parent/product separation. "IT" is the parent company's initials and
            cannot be mistaken for the product. -->

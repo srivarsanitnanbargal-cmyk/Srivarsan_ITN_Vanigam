@@ -90,10 +90,14 @@
   --green-deep: #2F6614;
   --black:      #0A0A0A;
 
-  /* on-black equivalents, derived from the tokens above */
-  --on-black:       #EDEDED;
-  --on-black-soft:  #9A9A9A;
-  --on-black-faint: #6D6D6D;
+  /* On-black text scale. Every step clears 4.5:1 against all four dark
+     surfaces the design uses (#0A0A0A, #0F0F0F, #101010, #131313), so small
+     text on black passes WCAG AA everywhere. The prototype's greys — #4E4E4E
+     through #7A7A7A — ranged from 2.2:1 to 4.3:1 and were unreadable for
+     low-vision users; the floor for these surfaces is #7D7D7D. */
+  --on-black:       #EDEDED;  /* primary            15.9:1 */
+  --on-black-soft:  #A8A8A8;  /* secondary body      7.8:1 */
+  --on-black-faint: #8B8B8B;  /* labels and meta     5.5:1 */
   --green-bright:   #8FD46A;
   --rule-dark:      rgba(255, 255, 255, 0.12);
 

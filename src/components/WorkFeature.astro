@@ -10,6 +10,12 @@ import Icon from './Icon.astro';
  * The grid below is a real grid, not a one-off layout: a second and third case
  * slot in as ordinary cells with no change here. It just ships with one.
  */
+interface Props {
+  /** h3 under an h2 section head (home); h2 where the section head is the page h1. */
+  itemHeading?: 'h2' | 'h3';
+}
+const { itemHeading: ItemHeading = 'h3' } = Astro.props;
+
 const cases = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
 const [feature, ...rest] = cases;
 ---
@@ -22,7 +28,7 @@ const [feature, ...rest] = cases;
     </a>
     <div class="case__body">
       <p class="case__what">{feature.data.sector} · {feature.data.year}</p>
-      <h3 class="case__client">{feature.data.client}</h3>
+      <ItemHeading class="case__client">{feature.data.client}</ItemHeading>
       <p class="case__desc">{feature.data.summary}</p>
       <ul class="case__stack">
         {feature.data.stack.map((s) => <li>{s}</li>)}
@@ -40,7 +46,7 @@ const [feature, ...rest] = cases;
       </a>
       <div class="case__body">
         <p class="case__what">{c.data.sector} · {c.data.year}</p>
-        <h3 class="case__client">{c.data.client}</h3>
+        <ItemHeading class="case__client">{c.data.client}</ItemHeading>
         <p class="case__desc">{c.data.summary}</p>
         <a class="case__cta" href={`/work/${c.id}`}>Read the case study <Icon name="arrow" /></a>
       </div>
@@ -99,7 +105,6 @@ const [feature, ...rest] = cases;
     color: var(--ink-soft);
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    opacity: 0.55;
   }
 
   .case__body { padding: clamp(20px, 2.6vw, 34px); display: flex; flex-direction: column; flex: 1; }

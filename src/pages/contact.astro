@@ -93,7 +93,14 @@ import { company, contactHref, addressLines } from '../data/company';
   .serif-md { margin-top: clamp(38px, 5vw, 54px); padding-top: 20px; border-top: 1px solid var(--rule); }
   .body { font-size: 14.5px; color: var(--ink-soft); margin: 12px 0 0; max-width: 60ch; }
   .body a { color: var(--green-deep); text-underline-offset: 3px; }
-  .is-pending { opacity: 0.5; cursor: not-allowed; font-weight: 400; }
+  .is-pending {
+    border-style: dashed;
+    background: transparent;
+    color: var(--ink-soft);
+    border-color: var(--rule);
+    font-weight: 400;
+    cursor: not-allowed;
+  }
 
   .det { margin: 0; display: grid; gap: 0; }
   .det > div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 16px; padding: 14px 0; border-top: 1px solid var(--rule); }
