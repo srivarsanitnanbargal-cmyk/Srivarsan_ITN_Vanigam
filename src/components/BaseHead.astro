@@ -12,7 +12,12 @@ interface Props {
 
 const { title, description, ogSlug = 'default', noindex = false } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
+// The build emits directory-style URLs ("/about/"), but /verify renders on
+// demand and answers on whichever form was requested. Normalising here keeps
+// one canonical per page instead of two that differ only by a trailing slash.
+const path = Astro.url.pathname;
+const canonicalPath = path === '/' ? '/' : path.replace(/\/?$/, '/');
+const canonical = new URL(canonicalPath, Astro.site).href;
 const ogImage = new URL(`/og/${ogSlug}.png`, Astro.site).href;
 
 const postalAddress = {

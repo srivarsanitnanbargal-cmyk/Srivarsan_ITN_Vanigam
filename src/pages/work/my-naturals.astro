@@ -1,0 +1,193 @@
+---
+import Base from '../../layouts/Base.astro';
+import RuleHead from '../../components/RuleHead.astro';
+import ProductIllustration from '../../components/ProductIllustration.astro';
+import ContactBlock from '../../components/ContactBlock.astro';
+import Icon from '../../components/Icon.astro';
+import { getEntry } from 'astro:content';
+
+const entry = await getEntry('work', 'my-naturals');
+if (!entry) throw new Error('Missing work entry: my-naturals');
+
+/* TODO (§11): the three real branch addresses. Names are the ones the shop
+   trades under; the addresses are placeholders until confirmed. */
+const branches = [
+  { name: 'Perundurai', address: null },
+  { name: 'Chithode', address: null },
+  { name: 'Erode town', address: null },
+] as { name: string; address: string | null }[];
+
+const changed = [
+  { k: 'Branch enquiries', v: 'Each branch has its own page and its own contact route, so a customer no longer calls whichever number they found first.' },
+  { k: 'Product questions', v: 'Every product has an illustration, a weight and a price, which removed most of the "do you have…" calls.' },
+  { k: 'Being found', v: 'Three Google Business Profiles, each pointing at its own branch page rather than all at one homepage.' },
+];
+---
+<Base
+  title="My Naturals — catalogue site for a three-branch millet and herbal shop, Erode"
+  description="How IT Nanbargal built a fast, illustrated catalogue site with branch-aware contact pages for My Naturals (Solan Kadai), a three-branch millet and herbal products shop in Erode."
+  ogSlug="my-naturals"
+>
+  <section class="band">
+    <div class="wrap">
+      <RuleHead num="01" eyebrow={`${entry.data.sector} · ${entry.data.year}`} title={entry.data.client} as="h1" />
+
+      <div class="head rise">
+        <p class="lede">{entry.data.summary}</p>
+        <dl class="facts">
+          <div><dt>Status</dt><dd>{entry.data.status}</dd></div>
+          <div><dt>Branches</dt><dd>Three</dd></div>
+          <div><dt>Built with</dt><dd>{entry.data.stack.join(' · ')}</dd></div>
+        </dl>
+      </div>
+
+      <!-- TODO (§11): My Naturals screenshots. The frame keeps its ratio so the
+           real image drops in without moving anything below it. -->
+      <div class="shot rise"><span>Screenshot pending — catalogue home</span></div>
+    </div>
+  </section>
+
+  <section class="band band--tint">
+    <div class="wrap">
+      <RuleHead num="02" eyebrow="The problem" title="Three shops, one phone number, no catalogue." />
+      <div class="prose rise">
+        <p>
+          My Naturals — trading as Solan Kadai — sells millets, herbal powders and cold-pressed
+          oils from three shops around Erode. Customers found them through word of mouth and a
+          single mobile number, which meant every enquiry about stock at one branch was answered
+          by someone standing in another.
+        </p>
+        <p>
+          There was no catalogue anywhere. Product questions came in as calls, one product at a
+          time, and the answer depended on who picked up. For a shop whose whole proposition is
+          that the customer knows what is in the packet, that was the wrong first impression.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <RuleHead num="03" eyebrow="The three branches" title="Each branch answers for itself." />
+      <div class="branches rise">
+        {branches.map((b) => (
+          <article class="branch">
+            <h3>{b.name}</h3>
+            {b.address
+              ? <address>{b.address}</address>
+              : <p class="pending">Address pending</p>}
+          </article>
+        ))}
+      </div>
+      <p class="note rise">
+        Each branch gets its own page, its own contact route and its own Google Business Profile.
+        A customer searching for the shop nearest them lands on that branch, not on a homepage that
+        makes them work out which of three is closest.
+      </p>
+    </div>
+  </section>
+
+  <section class="band band--tint">
+    <div class="wrap">
+      <RuleHead num="04" eyebrow="Illustration" title="Every product drawn by hand." />
+      <p class="lede rise">
+        Millets, powders and oils photograph badly — they are beige things in transparent packets,
+        and stock photography of them is worse than useless. So each product was drawn instead: one
+        line weight, one colour, and a silhouette a customer recognises on a shelf.
+      </p>
+      <div class="illusrow rise">
+        <ProductIllustration name="millet" label="Millet mix · 1 kg" />
+        <ProductIllustration name="powder" label="Herbal powder · 250 g" />
+        <ProductIllustration name="oil" label="Cold-pressed oil · 500 ml" />
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <RuleHead num="05" eyebrow="What changed" title="What the shop noticed." />
+      <dl class="changed rise">
+        {changed.map((c) => (
+          <div>
+            <dt>{c.k}</dt>
+            <dd>{c.v}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="note rise">
+        <!-- TODO (§11): measured before/after figures, once the shop has a full
+             season of data. Nothing is claimed here that is not observable. -->
+        We are not putting a percentage on any of this yet. The site has not been live for a full
+        season, and a number invented to fill a case study is worth less than the honest absence
+        of one.
+      </p>
+      <p class="back rise"><a href="/work">All work <Icon name="arrow" /></a></p>
+    </div>
+  </section>
+
+  <ContactBlock num="06" />
+</Base>
+
+<style>
+  .head { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: clamp(28px, 5vw, 64px); align-items: start; }
+  .head > * { min-width: 0; }
+  @media (max-width: 900px) { .head { grid-template-columns: 1fr; } }
+
+  .facts { margin: 0; display: grid; gap: 0; }
+  .facts > div { display: grid; grid-template-columns: 7rem 1fr; gap: 14px; padding: 12px 0; border-top: 1px solid var(--rule); }
+  .facts > div:last-child { border-bottom: 1px solid var(--rule); }
+  .facts dt {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.13em;
+    text-transform: uppercase; color: var(--ink-soft); padding-top: 3px;
+  }
+  .facts dd { margin: 0; font-size: 14px; }
+
+  .shot {
+    margin-top: clamp(34px, 5vw, 56px);
+    aspect-ratio: 16 / 9;
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    display: grid;
+    place-items: center;
+  }
+  .shot span {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink-soft); opacity: 0.6;
+  }
+
+  .branches { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2.4vw, 26px); }
+  @media (max-width: 760px) { .branches { grid-template-columns: 1fr; } }
+  .branch { border: 1px solid var(--rule); border-radius: 3px; padding: clamp(20px, 2.6vw, 28px); }
+  .branch h3 { font-family: var(--serif); font-weight: 400; font-size: 1.4rem; margin: 0 0 10px; letter-spacing: -0.012em; }
+  .branch address { font-style: normal; font-size: 14px; color: var(--ink-soft); line-height: 1.7; }
+  .pending { margin: 0; font-size: 14px; color: var(--ink-soft); font-style: italic; }
+
+  .note { margin: clamp(24px, 3vw, 34px) 0 0; font-size: 14.5px; color: var(--ink-soft); max-width: 66ch; }
+
+  .illusrow {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(20px, 4vw, 56px);
+    margin-top: clamp(34px, 5vw, 52px);
+    padding: clamp(28px, 4vw, 46px);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    background: var(--paper);
+  }
+  @media (max-width: 640px) { .illusrow { grid-template-columns: 1fr; } }
+
+  .changed { margin: 0; display: grid; gap: 0; }
+  .changed > div { display: grid; grid-template-columns: 12rem 1fr; gap: clamp(14px, 3vw, 36px); padding: clamp(16px, 2vw, 22px) 0; border-top: 1px solid var(--rule); }
+  .changed > div:last-child { border-bottom: 1px solid var(--rule); }
+  @media (max-width: 700px) { .changed > div { grid-template-columns: 1fr; gap: 6px; } }
+  .changed dt { font-family: var(--serif); font-size: 1.15rem; }
+  .changed dd { margin: 0; font-size: 14.5px; color: var(--ink-soft); max-width: 60ch; }
+
+  .back { margin-top: clamp(30px, 4vw, 44px); }
+  .back a {
+    font-family: var(--mono); font-size: 12px; color: var(--green-deep);
+    text-decoration: none; display: inline-flex; gap: 7px; align-items: center;
+  }
+  .back a:hover { text-decoration: underline; text-underline-offset: 4px; }
+</style>

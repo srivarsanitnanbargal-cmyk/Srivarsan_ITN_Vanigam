@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import RuleHead from '../../components/RuleHead.astro';
+import ProductGrid from '../../components/ProductGrid.astro';
+import ContactBlock from '../../components/ContactBlock.astro';
+---
+<Base
+  title="Products — NAYORA, TeleCRM and DocVault by IT Nanbargal"
+  description="Software IT Nanbargal owns and sells: NAYORA (GST billing, CRM, people and website builder), TeleCRM and DocVault. Honest status on each — what is live, what is not."
+  ogSlug="products"
+>
+  <section class="band">
+    <div class="wrap">
+      <RuleHead num="01" eyebrow="Our products" title="Software we own and sell." as="h1" />
+      <p class="lede rise">
+        Three products, at three different stages. The status on each is the real one. A buyer can
+        tell when a "live" badge is decoration, and it costs more trust than an honest label
+        earns — so nothing here is described as available when it is not.
+      </p>
+      <ProductGrid />
+    </div>
+  </section>
+  <ContactBlock num="02" />
+</Base>
+
+<style>
+  .lede { margin-bottom: clamp(30px, 4vw, 44px); }
+</style>

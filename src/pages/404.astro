@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/services', label: 'Services and pricing' },
+  { href: '/products', label: 'Products' },
+  { href: '/work', label: 'Work' },
+  { href: '/verify', label: 'Verify a certificate' },
+  { href: '/contact', label: 'Contact' },
+];
+---
+<Base title="Page not found — IT Nanbargal" description="That page does not exist." noindex={true}>
+  <section class="band nf">
+    <div class="wrap">
+      <p class="eyebrow">Error 404</p>
+      <h1 class="serif-xl">That page<br />isn't here.</h1>
+      <p class="lede">
+        The link may be out of date, or the address may have a typo in it. If you arrived here
+        looking to check a certificate number, that lives at <a href="/verify">/verify</a>.
+      </p>
+      <ul class="nf__links">
+        {links.map((l) => (
+          <li><a href={l.href}>{l.label} <Icon name="arrow" /></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf h1 { margin-top: 20px; }
+  .nf .lede { margin-top: 24px; }
+  .nf .lede a { color: var(--green-deep); text-underline-offset: 3px; }
+  .nf__links {
+    list-style: none; margin: clamp(34px, 5vw, 48px) 0 0; padding: 0;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 clamp(20px, 3vw, 40px);
+    max-width: 760px;
+  }
+  .nf__links li { border-top: 1px solid var(--rule); }
+  .nf__links a {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 15px 0; text-decoration: none; font-size: 14.5px; color: var(--ink);
+  }
+  .nf__links a:hover { color: var(--green-deep); }
+</style>

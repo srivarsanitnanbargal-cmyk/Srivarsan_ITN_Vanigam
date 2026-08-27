@@ -1,0 +1,100 @@
+---
+import Base from '../../layouts/Base.astro';
+import RuleHead from '../../components/RuleHead.astro';
+import Icon from '../../components/Icon.astro';
+import ContactBlock from '../../components/ContactBlock.astro';
+
+const modules = [
+  { name: 'GST billing', body: 'Tax invoices, credit and debit notes, delivery challans, e-way bill data, and the 26 document types a trading business actually issues over a year. CGST/SGST or IGST resolved from the place of supply rather than typed in by hand.' },
+  { name: 'Telecalling CRM', body: 'One priority queue instead of six lists. Call outcomes logged in three taps, follow-ups scheduled from the outcome, and WhatsApp templates that fill themselves from the customer record.' },
+  { name: 'People and payroll', body: 'Attendance, leave, advances and salary. Built for businesses where half the staff are on a monthly wage and half are paid by the day.' },
+  { name: 'Website builder', body: 'A catalogue site tied to the same product data as the billing module, so a price change happens once. Not a page builder — a small number of layouts that are already fast.' },
+];
+---
+<Base
+  title="NAYORA — GST billing, CRM and people software for Indian businesses"
+  description="NAYORA is one platform for running a business: GST billing with 26 document types, a telecalling CRM, people and payroll, and a website builder. Built by IT Nanbargal in Erode. Launching soon."
+  ogSlug="nayora"
+>
+  <section class="band">
+    <div class="wrap">
+      <RuleHead num="01" eyebrow="Product" title="NAYORA" as="h1" />
+      <div class="top rise">
+        <p class="lede">
+          One platform for running a business: GST billing, a telecalling CRM, people and payroll,
+          and a website builder. Built for shops, traders and small firms in Tier-2 and Tier-3
+          cities — the businesses that get sold enterprise software and end up back in a notebook.
+        </p>
+        <div class="statusbox">
+          <span class="tag tag--soon">Launching soon</span>
+          <p>
+            NAYORA is not live. There is no public sign-up yet, and anyone telling you they run
+            their shop on it today is mistaken. What exists is a working billing core — the
+            document types, the tax calculations, the state-code logic — under test with a small
+            number of businesses in Erode.
+          </p>
+          <a class="prodlink" href="https://nayora.app" rel="noopener">
+            nayora.app <Icon name="external" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--tint">
+    <div class="wrap">
+      <RuleHead num="02" eyebrow="What is in it" title="Four modules, one record of the business." />
+      <div class="mods rise">
+        {modules.map((m) => (
+          <article class="mod">
+            <h3>{m.name}</h3>
+            <p>{m.body}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <RuleHead num="03" eyebrow="Why we are building it" title="The notebook is the competition." />
+      <div class="prose rise">
+        <p>
+          A shop in Chithode with four staff and 200 regular customers is sold either an accounting
+          package built for chartered accountants or a billing app built for a metro café. Neither
+          fits, so after three weeks the business quietly goes back to a notebook and a calculator,
+          and the software becomes a subscription nobody cancels.
+        </p>
+        <p>
+          NAYORA is aimed squarely at that business. The test is not whether it has more features
+          than the alternatives — it is whether the person at the counter is still using it in week
+          four.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <ContactBlock num="04" />
+</Base>
+
+<style>
+  .top { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(28px, 5vw, 64px); align-items: start; }
+  .top > * { min-width: 0; }
+  @media (max-width: 900px) { .top { grid-template-columns: 1fr; } }
+
+  .statusbox { border: 1px solid var(--rule); border-radius: 3px; padding: clamp(20px, 2.6vw, 28px); background: var(--paper-2); }
+  .statusbox p { font-size: 14px; color: var(--ink-soft); margin: 14px 0 0; }
+  .prodlink {
+    display: inline-flex; align-items: center; gap: 7px; margin-top: 18px;
+    font-family: var(--mono); font-size: 12px; color: var(--green-deep); text-decoration: none;
+  }
+  .prodlink:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  .mods { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 40px); }
+  @media (max-width: 820px) { .mods { grid-template-columns: 1fr; } }
+  .mod h3 {
+    font-family: var(--serif); font-weight: 400; font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+    margin: 0 0 10px; padding-top: 16px; border-top: 1px solid var(--rule); letter-spacing: -0.012em;
+  }
+  .mod p { margin: 0; font-size: 14.5px; color: var(--ink-soft); max-width: 56ch; }
+</style>

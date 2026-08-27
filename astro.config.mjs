@@ -10,13 +10,11 @@ export default defineConfig({
   site: 'https://itnanbargal.com',
   adapter: vercel(),
   integrations: [
-    sitemap({
-      // /verify renders on demand, so it is not in the prerendered route list
-      // the sitemap is built from. It is a landing page in its own right — an
-      // HR person may well search for it — so it is added by hand. Result
-      // pages are the same URL with a query string and set noindex themselves.
-      customPages: ['https://itnanbargal.com/verify'],
-    }),
+    // /verify is picked up automatically despite rendering on demand, so no
+    // customPages entry is needed — adding one listed the same page twice,
+    // once with a trailing slash and once without. Result pages are the same
+    // URL with a query string and set noindex themselves.
+    sitemap(),
   ],
   build: {
     inlineStylesheets: 'always',

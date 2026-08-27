@@ -1,0 +1,89 @@
+---
+/**
+ * Line illustrations for the My Naturals case study (§9.2).
+ *
+ * Drawn rather than photographed: §2 rules out stock photography, and the point
+ * of the case study is that every product on that catalogue was illustrated by
+ * hand. Single-colour, currentColor, no fills that fight the paper background.
+ *
+ * TODO (§11): if the production illustrations delivered to My Naturals differ
+ * from these, drop the real files in and keep the same 160x200 viewBox.
+ */
+export interface Props {
+  name: 'millet' | 'powder' | 'oil';
+  label: string;
+}
+const { name, label } = Astro.props;
+---
+<figure class="illus">
+  <svg viewBox="0 0 160 200" role="img" aria-label={`Illustration: ${label}`}>
+    {name === 'millet' && (
+      <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+        {/* stand-up pouch */}
+        <path d="M38 44h84l8 128a8 8 0 0 1-8 8H38a8 8 0 0 1-8-8z" />
+        {/* crimped top fold */}
+        <path d="M38 44V28a6 6 0 0 1 6-6h72a6 6 0 0 1 6 6v16" />
+        <path d="M46 22v22M58 22v22M70 22v22M82 22v22M94 22v22M106 22v22" stroke-width="0.9" opacity=".45" />
+        {/* window */}
+        <rect x="52" y="72" width="56" height="52" rx="4" />
+        {/* grains */}
+        <g stroke-width="1.1" opacity=".7">
+          <ellipse cx="66" cy="88" rx="4" ry="3" /><ellipse cx="82" cy="84" rx="4" ry="3" />
+          <ellipse cx="96" cy="90" rx="4" ry="3" /><ellipse cx="72" cy="100" rx="4" ry="3" />
+          <ellipse cx="90" cy="103" rx="4" ry="3" /><ellipse cx="63" cy="111" rx="4" ry="3" />
+          <ellipse cx="79" cy="114" rx="4" ry="3" /><ellipse cx="95" cy="115" rx="4" ry="3" />
+        </g>
+        {/* label rules */}
+        <path d="M52 140h56M52 150h34" stroke-width="1.2" opacity=".5" />
+      </g>
+    )}
+
+    {name === 'powder' && (
+      <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+        {/* lid */}
+        <rect x="46" y="26" width="68" height="18" rx="4" />
+        <path d="M56 26v18M66 26v18M76 26v18M86 26v18M96 26v18M106 26v18" stroke-width="0.9" opacity=".4" />
+        {/* neck */}
+        <path d="M56 44h48v8H56z" />
+        {/* body */}
+        <path d="M50 52h60a6 6 0 0 1 6 6v116a6 6 0 0 1-6 6H50a6 6 0 0 1-6-6V58a6 6 0 0 1 6-6z" />
+        {/* label band */}
+        <path d="M44 92h72M44 148h72" />
+        {/* leaf mark on the label */}
+        <path d="M80 106c-14 0-22 8-22 20 12 0 22-6 22-20z" stroke-width="1.2" />
+        <path d="M80 106c14 0 22 8 22 20-12 0-22-6-22-20z" stroke-width="1.2" />
+        <path d="M80 126v12" stroke-width="1.2" />
+      </g>
+    )}
+
+    {name === 'oil' && (
+      <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+        {/* cap */}
+        <rect x="66" y="16" width="28" height="16" rx="3" />
+        {/* neck */}
+        <path d="M72 32h16v20H72z" />
+        {/* shoulder and body */}
+        <path d="M72 52c0 8-22 14-22 34v92a6 6 0 0 0 6 6h48a6 6 0 0 0 6-6V86c0-20-22-26-22-34" />
+        {/* oil level */}
+        <path d="M50 112h60" stroke-width="1.2" opacity=".55" />
+        {/* label */}
+        <rect x="54" y="126" width="52" height="40" rx="3" stroke-width="1.2" />
+        <path d="M62 140h36M62 150h24" stroke-width="1.1" opacity=".5" />
+      </g>
+    )}
+  </svg>
+  <figcaption>{label}</figcaption>
+</figure>
+
+<style>
+  .illus { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .illus svg { width: 100%; max-width: 150px; height: auto; color: var(--ink); }
+  figcaption {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+</style>
