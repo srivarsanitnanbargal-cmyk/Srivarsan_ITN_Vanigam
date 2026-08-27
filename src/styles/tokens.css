@@ -65,6 +65,21 @@
     U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* --- The rupee sign, U+20B9.
+       DM Mono has no rupee glyph in any subset, and the type system puts every
+       price in mono. DM Sans and Newsreader carry it only in latin-ext, which
+       costs ~40 KB for one character. scripts/build-rupee-font.py subsets it
+       out of DM Sans into 1.1 KB, weight axis intact. The unicode-range means
+       browsers fetch it only when a rupee is actually rendered. --- */
+@font-face {
+  font-family: 'ITN Rupee';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 1000;
+  src: url('/fonts/itn-rupee.woff2') format('woff2-variations');
+  unicode-range: U+20B9;
+}
+
 :root {
   --paper:      #F5F3ED;
   --paper-2:    #EDEAE1;
@@ -83,8 +98,8 @@
   --rule-dark:      rgba(255, 255, 255, 0.12);
 
   --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --sans:  'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono:  'DM Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', monospace;
+  --sans:  'DM Sans', 'ITN Rupee', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono:  'DM Mono', 'ITN Rupee', ui-monospace, 'SF Mono', 'Cascadia Mono', monospace;
 
   --gut: clamp(20px, 5vw, 64px);
   --maxw: 1220px;

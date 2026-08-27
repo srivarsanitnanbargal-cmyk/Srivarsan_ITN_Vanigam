@@ -24,27 +24,54 @@ const { title, description, ogSlug, noindex } = Astro.props;
     <Footer />
 
     <script is:inline>
-      // Scroll reveal. Everything is visible without this script (`.no-js .rise`
-      // in tokens.css), so it is an enhancement, not a dependency.
+      /* Scroll reveal.
+       *
+       * Everything is visible without this script (`.no-js .rise` in
+       * tokens.css) and under prefers-reduced-motion, so it is an enhancement.
+       *
+       * This deliberately does NOT use IntersectionObserver. With a threshold,
+       * an element that is scrolled past faster than the observer samples can
+       * be left permanently at opacity 0 — content silently lost, which is a far
+       * worse outcome than a missed animation. A rAF-throttled sweep reveals
+       * anything whose top has ever reached 92% of the viewport height, so an
+       * element that has been scrolled past is revealed by definition. Twelve
+       * elements and a passive listener that detaches once they are all done.
+       */
       (function () {
-        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var risers = document.querySelectorAll('.rise');
-        if (reduce || !('IntersectionObserver' in window)) {
-          for (var i = 0; i < risers.length; i++) risers[i].classList.add('in');
+        var pending = Array.prototype.slice.call(document.querySelectorAll('.rise'));
+        if (!pending.length) return;
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          for (var i = 0; i < pending.length; i++) pending[i].classList.add('in');
           return;
         }
-        var io = new IntersectionObserver(
-          function (entries) {
-            entries.forEach(function (e) {
-              if (e.isIntersecting) {
-                e.target.classList.add('in');
-                io.unobserve(e.target);
-              }
-            });
-          },
-          { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
-        );
-        risers.forEach(function (el) { io.observe(el); });
+
+        var ticking = false;
+
+        function sweep() {
+          ticking = false;
+          var line = window.innerHeight * 0.92;
+          for (var i = pending.length - 1; i >= 0; i--) {
+            if (pending[i].getBoundingClientRect().top < line) {
+              pending[i].classList.add('in');
+              pending.splice(i, 1);
+            }
+          }
+          if (!pending.length) {
+            window.removeEventListener('scroll', onChange);
+            window.removeEventListener('resize', onChange);
+          }
+        }
+
+        function onChange() {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(sweep);
+        }
+
+        window.addEventListener('scroll', onChange, { passive: true });
+        window.addEventListener('resize', onChange, { passive: true });
+        sweep();
       })();
     </script>
   </body>

@@ -1,0 +1,41 @@
+---
+/**
+ * Inline SVG for the few UI symbols the design uses.
+ *
+ * None of Newsreader, DM Sans or DM Mono contain U+2192 (→), U+2713 (✓) or
+ * U+2715 (✕), so as literal characters they fall back to whatever the operating
+ * system supplies — which on some Android and Windows builds is an emoji face,
+ * turning a tick into a coloured pictograph. Drawing them keeps them on
+ * currentColor, on the same stroke weight, and identical everywhere.
+ */
+export interface Props {
+  name: 'arrow' | 'check' | 'cross' | 'external';
+  class?: string;
+}
+const { name, class: className } = Astro.props;
+
+const paths: Record<Props['name'], string> = {
+  arrow: 'M2.5 8h10M9 4.5 12.5 8 9 11.5',
+  check: 'M3 8.4l3.4 3.4L13 5',
+  cross: 'M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6',
+  external: 'M5.5 10.5 11 5M6.4 5H11v4.6',
+};
+---
+<svg
+  class={className}
+  viewBox="0 0 16 16"
+  width="1em"
+  height="1em"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.6"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+  ><path d={paths[name]} /></svg
+>
+
+<style>
+  svg { display: inline-block; vertical-align: -0.12em; flex: none; }
+</style>

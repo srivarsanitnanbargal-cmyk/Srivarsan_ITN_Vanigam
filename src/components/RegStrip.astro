@@ -1,0 +1,63 @@
+---
+import { company } from '../data/company';
+import Icon from './Icon.astro';
+
+/**
+ * Proof sits in the hero, not the footer (§6).
+ *
+ * The two figures the spec marks as placeholders (§11) are omitted entirely
+ * until they are real, rather than rendered blank. Two verified registrations
+ * read as proof; four cells where two say "—" read as an unfinished site, and
+ * this is the single most credibility-critical element on the page. The grid
+ * reflows on its own when the figures land.
+ */
+const cells: { k: string; v: string; verified?: boolean }[] = [
+  { k: 'GSTIN', v: company.registration.gstin, verified: true },
+  { k: 'Udyam registration', v: company.registration.udyam, verified: true },
+];
+if (company.metrics.projectsDelivered !== null) {
+  cells.push({ k: 'Projects delivered', v: String(company.metrics.projectsDelivered) });
+}
+if (company.metrics.studentsTrained !== null) {
+  cells.push({ k: 'Students trained', v: company.metrics.studentsTrained });
+}
+---
+<dl class="reg">
+  {cells.map((c) => (
+    <div class="reg__cell">
+      <dt class="reg__k">{c.k}</dt>
+      <dd class="reg__v">
+        {c.verified && <Icon name="check" class="tick" />}{c.v}
+      </dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  .reg {
+    border-top: 1px solid var(--rule);
+    margin: clamp(38px, 5vw, 54px) 0 0;
+    padding-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 24px 18px;
+  }
+  .reg__cell { min-width: 0; }
+  .reg__k {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .reg__v {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    margin: 5px 0 0;
+    word-break: break-word;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .reg__v :global(.tick) { color: var(--green); flex: none; }
+</style>

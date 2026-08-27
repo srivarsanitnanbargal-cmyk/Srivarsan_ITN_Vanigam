@@ -7,3 +7,4 @@ dist/
 .DS_Store
 npm-debug.log*
 public/fonts/*.woff2
+!public/fonts/itn-rupee.woff2
