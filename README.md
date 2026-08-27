@@ -158,6 +158,23 @@ Measured against the production build served with brotli, Lighthouse default mob
 - **Responsive**: no horizontal overflow on any route from 360 px to 1440 px.
 - `astro check`: 0 errors, 0 warnings, 0 hints.
 
+**Re-running the gates.** `npm run audit` re-checks accessibility, overflow, focus and the
+no-JavaScript path against a running build — worth doing after filling in any placeholder, since
+new copy is the usual way a contrast or overflow regression gets in:
+
+```bash
+npm run build
+npx http-server dist/client -p 4322 &   # or any static server, ideally with compression
+npx astro dev &                          # serves /verify
+npm run audit
+```
+
+Lighthouse is deliberately not a dependency; run it directly when you want the performance numbers:
+
+```bash
+npx lighthouse http://localhost:4322/ --only-categories=performance,accessibility,best-practices,seo
+```
+
 Note the on-black text scale in `tokens.css`. The prototype's greys (`#4E4E4E` to `#7A7A7A`) ran
 between 2.2:1 and 4.3:1 against the dark surfaces and were unreadable for low-vision users; the
 floor for those backgrounds is `#7D7D7D`, and each step of the current scale clears 4.5:1.

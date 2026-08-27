@@ -8,7 +8,8 @@
     "build": "npm run sync-fonts && astro check && astro build",
     "check": "npm run sync-fonts && astro check",
     "preview": "astro preview",
-    "sync-fonts": "node scripts/sync-fonts.mjs"
+    "sync-fonts": "node scripts/sync-fonts.mjs",
+    "audit": "node scripts/audit.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",
@@ -23,7 +24,6 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
     "axe-core": "^4.13.0",
-    "lighthouse": "^13.4.1",
     "playwright": "^1.62.1",
     "typescript": "^5.9.3"
   }
