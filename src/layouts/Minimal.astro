@@ -1,0 +1,88 @@
+---
+/**
+ * Layout for /verify only.
+ *
+ * §6: someone arrives here from a link printed on a paper certificate. They get
+ * the company mark, the input and the result — no primary nav, no marketing
+ * sections above the field. The only navigation is a single link home, below
+ * the fold of the form.
+ */
+import BaseHead from '../components/BaseHead.astro';
+import '../styles/tokens.css';
+
+interface Props {
+  title: string;
+  description: string;
+  ogSlug?: string;
+  noindex?: boolean;
+}
+const { title, description, ogSlug, noindex } = Astro.props;
+---
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <BaseHead title={title} description={description} ogSlug={ogSlug} noindex={noindex} />
+  </head>
+  <body class="verify-body">
+    <header class="vhead">
+      <a class="brand" href="/">
+        <span class="brand__mark" aria-hidden="true">IT</span>
+        <span class="brand__name">IT Nanbargal</span>
+      </a>
+    </header>
+
+    <main id="main"><slot /></main>
+
+    <footer class="vfoot">
+      <p>
+        IT Nanbargal is a software company in Chithode, Erode, Tamil Nadu. We train students in
+        web and software development and issue every certificate with a number that anyone can
+        check on this page. <a href="/">More about the company</a>.
+      </p>
+      <p class="vfoot__reg">GSTIN 33RDXPS2095Q1ZY · UDYAM-TN-20-0215420</p>
+    </footer>
+
+    <style>
+      .verify-body {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+      .vhead {
+        padding: 22px var(--gut);
+        border-bottom: 1px solid var(--rule);
+      }
+      .brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; }
+      .brand__mark {
+        width: 26px;
+        height: 22px;
+        border: 1.5px solid var(--ink);
+        border-radius: 5px;
+        display: grid;
+        place-items: center;
+        font-family: var(--serif);
+        font-size: 12px;
+        line-height: 1;
+        letter-spacing: -0.02em;
+      }
+      .brand__name { font-family: var(--serif); font-size: 17px; letter-spacing: -0.01em; }
+
+      main { flex: 1; }
+
+      .vfoot {
+        border-top: 1px solid var(--rule);
+        padding: 26px var(--gut) 40px;
+        max-width: 760px;
+      }
+      .vfoot p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--ink-soft); max-width: 62ch; }
+      .vfoot a { color: var(--green-deep); text-underline-offset: 3px; }
+      .vfoot__reg {
+        margin-top: 12px !important;
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.05em;
+        color: var(--ink-soft);
+      }
+    </style>
+  </body>
+</html>

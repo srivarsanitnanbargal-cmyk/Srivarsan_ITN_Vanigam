@@ -1,0 +1,107 @@
+---
+const path = Astro.url.pathname;
+/** Treat /work/my-naturals as "Work", /products/nayora as "Products", etc. */
+const isCurrent = (href: string) =>
+  href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+
+const links = [
+  { href: '/products', label: 'Products' },
+  { href: '/services', label: 'Services' },
+  { href: '/work', label: 'Work' },
+  { href: '/internships', label: 'Internships' },
+  { href: '/verify', label: 'Verify a certificate' },
+];
+---
+<nav class="nav" aria-label="Primary">
+  <div class="nav__in">
+    <a class="brand" href="/" aria-label="IT Nanbargal — home">
+      <!-- §9.4: the prototype's "N" mark collided with NAYORA and undercut the
+           parent/product separation. "IT" is the parent company's initials and
+           cannot be mistaken for the product. -->
+      <span class="brand__mark" aria-hidden="true">IT</span>
+      <span class="brand__name">IT Nanbargal</span>
+    </a>
+
+    <div class="navlinks">
+      {links.map((l) => (
+        <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</a>
+      ))}
+      <a href="/contact" class="navcta" aria-current={isCurrent('/contact') ? 'page' : undefined}>
+        Start a project
+      </a>
+    </div>
+  </div>
+</nav>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .nav__in {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 var(--gut);
+    height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+  /* 26px rather than the prototype's 22px: two letters at 13px in a 22px box
+     is cramped, and the tracking has to come in to sit right. */
+  .brand__mark {
+    width: 26px;
+    height: 22px;
+    flex: none;
+    border: 1.5px solid var(--ink);
+    border-radius: 5px;
+    display: grid;
+    place-items: center;
+    font-family: var(--serif);
+    font-size: 12px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    padding-right: 1px;
+  }
+  .brand__name { font-family: var(--serif); font-size: 17px; letter-spacing: -0.01em; }
+
+  .navlinks { display: flex; gap: 26px; align-items: center; }
+  .navlinks a {
+    text-decoration: none;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    padding-bottom: 2px;
+    border-bottom: 1px solid transparent;
+    transition: color 0.18s, border-color 0.18s;
+    white-space: nowrap;
+  }
+  .navlinks a:hover { color: var(--ink); border-bottom-color: var(--green); }
+  .navlinks a[aria-current='page'] { color: var(--ink); border-bottom-color: var(--green); }
+
+  .navlinks .navcta {
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    padding: 7px 15px;
+    font-size: 13px;
+  }
+  .navlinks .navcta:hover,
+  .navlinks .navcta[aria-current='page'] {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  /* Below 1050px the five links stop fitting beside the wordmark. They are not
+     dropped — the footer carries the full set and every page links onward in
+     body copy — but the primary CTA stays reachable at every width. */
+  @media (max-width: 1050px) {
+    .navlinks a:not(.navcta) { display: none; }
+  }
+</style>

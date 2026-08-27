@@ -1,0 +1,51 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/tokens.css';
+
+interface Props {
+  title: string;
+  description: string;
+  ogSlug?: string;
+  noindex?: boolean;
+}
+const { title, description, ogSlug, noindex } = Astro.props;
+---
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <BaseHead title={title} description={description} ogSlug={ogSlug} noindex={noindex} />
+  </head>
+  <body>
+    <a class="skiplink" href="#main">Skip to content</a>
+    <Nav />
+    <main id="main"><slot /></main>
+    <Footer />
+
+    <script is:inline>
+      // Scroll reveal. Everything is visible without this script (`.no-js .rise`
+      // in tokens.css), so it is an enhancement, not a dependency.
+      (function () {
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var risers = document.querySelectorAll('.rise');
+        if (reduce || !('IntersectionObserver' in window)) {
+          for (var i = 0; i < risers.length; i++) risers[i].classList.add('in');
+          return;
+        }
+        var io = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (e) {
+              if (e.isIntersecting) {
+                e.target.classList.add('in');
+                io.unobserve(e.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
+        );
+        risers.forEach(function (el) { io.observe(el); });
+      })();
+    </script>
+  </body>
+</html>
